@@ -23,9 +23,9 @@
 /**
  * Some helper defines
  */
-#define IS_FR(x)       (x >= LV_COORD_MAX - 100)
-#define IS_CONTENT(x)  (x == LV_COORD_MAX - 101)
-#define GET_FR(x)      (x - (LV_COORD_MAX - 100))
+#define IS_FR(x)       ((x) >= LV_COORD_MAX - 100)
+#define IS_CONTENT(x)  ((x) == LV_COORD_MAX - 101)
+#define GET_FR(x)      ((x) - (LV_COORD_MAX - 100))
 
 /**********************
  *      TYPEDEFS
@@ -908,6 +908,7 @@ static int32_t grid_align(int32_t cont_size,  bool auto_size, lv_grid_align_t al
 {
     LV_ASSERT(size_array != NULL);
     LV_ASSERT(pos_array != NULL);
+    LV_ASSERT(track_num > 0);
     int32_t grid_size = 0;
     uint32_t i;
 

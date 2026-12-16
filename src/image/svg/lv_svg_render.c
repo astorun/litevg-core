@@ -315,6 +315,8 @@ static void _set_viewport_attr(lv_svg_render_obj_t * obj, lv_vector_path_ctx_t *
                 }
             }
             break;
+        default:
+            break;
     }
 }
 
@@ -334,6 +336,8 @@ static void _set_use_attr(lv_svg_render_obj_t * obj, lv_vector_path_ctx_t * dsc,
                 use->xlink = lv_strdup(attr->value.sval);
             }
             break;
+        default:
+            break;
     }
 }
 
@@ -347,6 +351,8 @@ static void _set_solid_attr(lv_svg_render_obj_t * obj, lv_vector_path_ctx_t * ds
             break;
         case LV_SVG_ATTR_SOLID_OPACITY:
             solid->opacity = attr->value.fval;
+            break;
+        default:
             break;
     }
 }
@@ -380,6 +386,8 @@ static void _set_gradient_attr(lv_svg_render_obj_t * obj, lv_vector_path_ctx_t *
         case LV_SVG_ATTR_GRADIENT_UNITS:
             grad->units = attr->value.ival;
             break;
+        default:
+            break;
     }
 }
 
@@ -406,6 +414,8 @@ static void _set_rect_attr(lv_svg_render_obj_t * obj, lv_vector_path_ctx_t * dsc
         case LV_SVG_ATTR_RY:
             rect->ry = attr->value.fval;
             break;
+        default:
+            break;
     }
 }
 
@@ -422,6 +432,8 @@ static void _set_circle_attr(lv_svg_render_obj_t * obj, lv_vector_path_ctx_t * d
             break;
         case LV_SVG_ATTR_R:
             circle->r = attr->value.fval;
+            break;
+        default:
             break;
     }
 }
@@ -443,6 +455,8 @@ static void _set_ellipse_attr(lv_svg_render_obj_t * obj, lv_vector_path_ctx_t * 
         case LV_SVG_ATTR_RY:
             ellipse->ry = attr->value.fval;
             break;
+        default:
+            break;
     }
 }
 
@@ -462,6 +476,8 @@ static void _set_line_attr(lv_svg_render_obj_t * obj, lv_vector_path_ctx_t * dsc
             break;
         case LV_SVG_ATTR_Y2:
             line->y2 = attr->value.fval;
+            break;
+        default:
             break;
     }
 }
@@ -579,6 +595,8 @@ static void _set_path_attr(lv_svg_render_obj_t * obj, lv_vector_path_ctx_t * dsc
                         lv_vector_path_close(poly->path);
                     }
                     break;
+                default:
+                    break;
             }
             size_t mem_inc = _get_path_seg_size(cmd);
             data_ptr += mem_inc;
@@ -589,72 +607,74 @@ static void _set_path_attr(lv_svg_render_obj_t * obj, lv_vector_path_ctx_t * dsc
 #if LV_USE_FREETYPE
 #define SET_FONT_ATTRS(obj, attr) \
     do { \
-        switch(attr->id) { \
+        switch((attr)->id) { \
             case LV_SVG_ATTR_FONT_FAMILY: { \
-                    if(attr->val_type == LV_SVG_ATTR_VALUE_PTR) { \
+                    if((attr)->val_type == LV_SVG_ATTR_VALUE_PTR) { \
                         if((obj)->font) { \
                             lv_freetype_font_delete((obj)->font); \
                             (obj)->font = NULL; \
                         } \
                         lv_vector_path_clear((obj)->path); \
                         if((obj)->family) lv_free((obj)->family); \
-                        (obj)->family = lv_strdup(attr->value.sval); \
+                        (obj)->family = lv_strdup((attr)->value.sval); \
                     } \
                 } \
                 break; \
             case LV_SVG_ATTR_FONT_SIZE: \
-                if(attr->class_type == LV_SVG_ATTR_VALUE_CLASS_INITIAL) { \
-                    if(attr->val_type == LV_SVG_ATTR_VALUE_DATA) { \
+                if((attr)->class_type == LV_SVG_ATTR_VALUE_CLASS_INITIAL) { \
+                    if((attr)->val_type == LV_SVG_ATTR_VALUE_DATA) { \
                         if((obj)->font) { \
                             lv_freetype_font_delete((obj)->font); \
                             (obj)->font = NULL; \
                         } \
-                        (obj)->size = attr->value.fval; \
+                        (obj)->size = (attr)->value.fval; \
                         lv_vector_path_clear((obj)->path); \
                     } \
                 } \
                 break; \
             case LV_SVG_ATTR_FONT_STYLE: \
-                if(attr->class_type == LV_SVG_ATTR_VALUE_CLASS_INITIAL) { \
-                    if(attr->val_type == LV_SVG_ATTR_VALUE_PTR) { \
+                if((attr)->class_type == LV_SVG_ATTR_VALUE_CLASS_INITIAL) { \
+                    if((attr)->val_type == LV_SVG_ATTR_VALUE_PTR) { \
                         if((obj)->font) { \
                             lv_freetype_font_delete((obj)->font); \
                             (obj)->font = NULL; \
                         } \
                         lv_vector_path_clear((obj)->path); \
-                        if(strncmp(attr->value.sval, "italic", 6) == 0) { \
+                        if(strncmp((attr)->value.sval, "italic", 6) == 0) { \
                             (obj)->style = LV_FREETYPE_FONT_STYLE_ITALIC; \
                         } \
                     } \
                 } \
                 break; \
             case LV_SVG_ATTR_FONT_WEIGHT: \
-                if(attr->class_type == LV_SVG_ATTR_VALUE_CLASS_INITIAL) { \
-                    if(attr->val_type == LV_SVG_ATTR_VALUE_PTR) { \
+                if((attr)->class_type == LV_SVG_ATTR_VALUE_CLASS_INITIAL) { \
+                    if((attr)->val_type == LV_SVG_ATTR_VALUE_PTR) { \
                         if((obj)->font) { \
                             lv_freetype_font_delete((obj)->font); \
                             (obj)->font = NULL; \
                         } \
                         lv_vector_path_clear((obj)->path); \
-                        if(strncmp(attr->value.sval, "bold", 4) == 0) { \
+                        if(strncmp((attr)->value.sval, "bold", 4) == 0) { \
                             (obj)->style = LV_FREETYPE_FONT_STYLE_BOLD; \
                         } \
                     } \
                 } \
                 break; \
             case LV_SVG_ATTR_FONT_VARIANT: \
-                if(attr->class_type == LV_SVG_ATTR_VALUE_CLASS_INITIAL) { \
-                    if(attr->val_type == LV_SVG_ATTR_VALUE_PTR) { \
+                if((attr)->class_type == LV_SVG_ATTR_VALUE_CLASS_INITIAL) { \
+                    if((attr)->val_type == LV_SVG_ATTR_VALUE_PTR) { \
                         if((obj)->font) { \
                             lv_freetype_font_delete((obj)->font); \
                             (obj)->font = NULL; \
                         } \
                         lv_vector_path_clear((obj)->path); \
-                        if(strncmp(attr->value.sval, "small-caps", 10) == 0) { \
+                        if(strncmp((attr)->value.sval, "small-caps", 10) == 0) { \
                             (obj)->size /= 2; \
                         } \
                     } \
                 } \
+                break; \
+            default: \
                 break; \
         } \
     } while(0)
@@ -680,6 +700,8 @@ static void _set_text_attr(lv_svg_render_obj_t * obj, lv_vector_path_ctx_t * dsc
             break;
         case LV_SVG_ATTR_Y:
             text->y = attr->value.fval;
+            break;
+        default:
             break;
     }
 }
@@ -717,6 +739,8 @@ static void _set_image_attr(lv_svg_render_obj_t * obj, lv_vector_path_ctx_t * ds
                     image->ratio = attr->value.uval;
                 }
             }
+            break;
+        default:
             break;
     }
 }
@@ -886,6 +910,8 @@ static void _set_draw_attr(lv_svg_render_obj_t * obj, lv_vector_path_ctx_t * dsc
             break;
         case LV_SVG_ATTR_STROKE_DASH_OFFSET:
             /* not support yet */
+            break;
+        default:
             break;
     }
 }
@@ -1230,6 +1256,8 @@ static void _init_gradient(lv_svg_render_obj_t * obj, const lv_svg_node_t * node
                         is_stop = true;
                     }
                     break;
+                default:
+                    break;
             }
         }
 
@@ -1550,6 +1578,8 @@ static void _render_image(const lv_svg_render_obj_t * obj, lv_draw_vector_dsc_t 
                 lv_matrix_translate(&mtx, tx, ty);
                 lv_matrix_scale(&mtx, scale, scale);
             }
+            break;
+        default:
             break;
     }
 
@@ -2408,6 +2438,7 @@ static void _lv_svg_doc_walk_after_cb(const lv_tree_node_t * node, void * data)
 #endif
     if(svg_node->type == LV_SVG_TAG_G) {
         lv_svg_render_group_t * group = (lv_svg_render_group_t *)svg_node->render_obj;
+        LV_ASSERT(group != NULL);
         uint32_t count = LV_TREE_NODE(node)->child_cnt;
         for(uint32_t i = 0; i < count; i++) {
             lv_svg_node_t * child = LV_SVG_NODE_CHILD(node, i);

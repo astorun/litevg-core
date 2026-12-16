@@ -23,7 +23,7 @@
     #define M_PI 3.1415926f
 #endif
 
-#define MAP_LEN(m) sizeof((m)) / sizeof((m[0]))
+#define MAP_LEN(m) (sizeof(m) / sizeof((m)[0]))
 
 #define CHECK_AND_RESIZE_ATTRS(a) \
     do { \
@@ -819,6 +819,8 @@ static const char * _parse_matrix(const char * str, const char * str_end, lv_svg
                 _multiply_matrix(matrix, &skm);
             }
             break;
+        default:
+            break;
     }
     return str;
 }
@@ -986,7 +988,7 @@ static void _process_path_value(lv_svg_node_t * node, lv_svg_attr_type_t type, c
     lv_svg_point_t first_point = {0, 0};
 
     const char * ptr = val_start;
-    uint8_t * data_ptr = (uint8_t *)(&list->data);
+    uint8_t * data_ptr;
 
     while(ptr < val_end) {
         ptr = _skip_space_and_separators(ptr, val_end);
@@ -1257,6 +1259,8 @@ static void _process_path_value(lv_svg_node_t * node, lv_svg_attr_type_t type, c
                     cur_point.y = first_point.y;
                 }
                 break;
+            default:
+                break;
         }
 
         if(!ptr) break;
@@ -1360,7 +1364,7 @@ static void _process_font_attrs(lv_svg_node_t * node, lv_svg_attr_type_t type, c
 
     if(type == LV_SVG_ATTR_FONT_SIZE && _is_number_begin(*val_start)) {
         float val_number = 0.0f;
-        val_start = _parse_length(val_start, val_end, dpi, &val_number);
+        _parse_length(val_start, val_end, dpi, &val_number);
         attr->value.fval = val_number;
     }
     else {
@@ -1430,7 +1434,7 @@ static void _process_paint_attrs(lv_svg_node_t * node, lv_svg_attr_type_t type, 
     }
     else if(type == LV_SVG_ATTR_STROKE_WIDTH) {
         float val = 1.0f;
-        val_start = _parse_number(val_start, val_end, &val);
+        _parse_number(val_start, val_end, &val);
         if(val < 0.0f) {
             val = 0.0f;
         }
@@ -1438,7 +1442,7 @@ static void _process_paint_attrs(lv_svg_node_t * node, lv_svg_attr_type_t type, 
     }
     else if(type == LV_SVG_ATTR_STROKE_MITER_LIMIT) {
         float val = 4.0f;
-        val_start = _parse_number(val_start, val_end, &val);
+        _parse_number(val_start, val_end, &val);
         if(val < 1.0f) {
             val = 1.0f;
         }
@@ -1446,7 +1450,7 @@ static void _process_paint_attrs(lv_svg_node_t * node, lv_svg_attr_type_t type, 
     }
     else if(type == LV_SVG_ATTR_STROKE_DASH_OFFSET) {
         float val = 0.0f;
-        val_start = _parse_number(val_start, val_end, &val);
+        _parse_number(val_start, val_end, &val);
         attr->value.fval = val;
     }
     else if(type == LV_SVG_ATTR_GRADIENT_STOP_OFFSET) {
@@ -1551,7 +1555,7 @@ static void _process_opacity_value(lv_svg_node_t * node, lv_svg_attr_type_t type
     }
 
     float val_number = 1.0f;
-    val_start = _parse_number(val_start, val_end, &val_number);
+    _parse_number(val_start, val_end, &val_number);
 
     if(val_number < 0.0f) val_number = 0.0f;
     else if(val_number > 1.0f) val_number = 1.0f;
@@ -1571,7 +1575,7 @@ static void _process_length_value(lv_svg_node_t * node, lv_svg_attr_type_t type,
     attr->class_type = LV_SVG_ATTR_VALUE_CLASS_INITIAL;
 
     float val_number = 0.0f;
-    val_start = _parse_length(val_start, val_end, dpi, &val_number);
+    _parse_length(val_start, val_end, dpi, &val_number);
     attr->value.fval = val_number;
 }
 
@@ -1740,7 +1744,7 @@ static void _process_clock_time(lv_svg_node_t * node, lv_svg_attr_type_t type, c
     }
 
     float val_number = 0.0f;
-    val_start = _parse_clock_time(val_start, val_end, &val_number);
+    _parse_clock_time(val_start, val_end, &val_number);
     attr->value.fval = val_number; // ms
 }
 
@@ -1763,7 +1767,7 @@ static void _process_anim_attr_number(lv_svg_node_t * node, lv_svg_attr_type_t t
         }
 
         float val_number = 0.0f;
-        val_start = _parse_number(val_start, val_end, &val_number);
+        _parse_number(val_start, val_end, &val_number);
         attr->value.uval = (uint32_t)val_number;
     }
     else {   // LV_SVG_ATTR_ROTATE
@@ -1782,7 +1786,7 @@ static void _process_anim_attr_number(lv_svg_node_t * node, lv_svg_attr_type_t t
         }
 
         float val_number = 0.0f;
-        val_start = _parse_number(val_start, val_end, &val_number);
+        _parse_number(val_start, val_end, &val_number);
         attr->value.fval = val_number;
     }
 }
@@ -1892,6 +1896,8 @@ static void _process_anim_attr_options(lv_svg_node_t * node, lv_svg_attr_type_t 
                 }
             }
             break;
+        default:
+            break;
     }
     attr->value.ival = 0;
 }
@@ -1901,12 +1907,12 @@ static void _parse_anim_value(lv_svg_node_t * node, lv_svg_attr_t * attr, const 
 {
     if(node->type == LV_SVG_TAG_ANIMATE || node->type == LV_SVG_TAG_SET) {
         float val_number = 0.0f;
-        val_start = _parse_length(val_start, val_end, dpi, &val_number);
+        _parse_length(val_start, val_end, dpi, &val_number);
         attr->value.fval = val_number;
     }
     else if(node->type == LV_SVG_TAG_ANIMATE_COLOR) {
         uint32_t color = 0;
-        val_start = _parse_color(val_start, val_end, &color);
+        _parse_color(val_start, val_end, &color);
         attr->value.uval = color;
     }
     else if(node->type == LV_SVG_TAG_ANIMATE_TRANSFORM) {
@@ -1943,7 +1949,7 @@ static void _parse_anim_value(lv_svg_node_t * node, lv_svg_attr_t * attr, const 
         val_start = _parse_number(val_start, val_end, &val_number);
         pt->x = val_number;
         val_number = 0.0f;
-        val_start = _parse_number(val_start, val_end, &val_number);
+        _parse_number(val_start, val_end, &val_number);
         pt->y = val_number;
 
         list->length = 1;
@@ -1964,22 +1970,22 @@ struct _transform_values_list {
 
 #define GET_NEXT_VALUE_PTR(ptr, ctx, type) \
     do { \
-        lv_svg_attr_values_list_t * list = ctx->list; \
+        lv_svg_attr_values_list_t * list = (ctx)->list; \
         if(!list) { \
-            ctx->mem_size = sizeof(type) * 4 + sizeof(uint32_t);\
-            ctx->list = lv_malloc_zeroed(ctx->mem_size); \
-            LV_ASSERT_MALLOC(ctx->list); \
-            ptr = (type *)(&(ctx->list->data)); \
-            ctx->list_count = 1; \
+            (ctx)->mem_size = sizeof(type) * 4 + sizeof(uint32_t);\
+            (ctx)->list = lv_malloc_zeroed((ctx)->mem_size); \
+            LV_ASSERT_MALLOC((ctx)->list); \
+            (ptr) = (type *)(&((ctx)->list->data)); \
+            (ctx)->list_count = 1; \
         } else { \
-            uint32_t mem = sizeof(type) * (ctx->list_count + 1) + sizeof(uint32_t); \
-            if(ctx->mem_size < mem) { \
-                ctx->mem_size = (ctx->list_count << 1) * sizeof(type) + sizeof(uint32_t); \
-                ctx->list = (lv_svg_attr_values_list_t *)lv_realloc(ctx->list, ctx->mem_size); \
-                LV_ASSERT_MALLOC(ctx->list); \
+            uint32_t mem = sizeof(type) * ((ctx)->list_count + 1) + sizeof(uint32_t); \
+            if((ctx)->mem_size < mem) { \
+                (ctx)->mem_size = ((ctx)->list_count << 1) * sizeof(type) + sizeof(uint32_t); \
+                (ctx)->list = (lv_svg_attr_values_list_t *)lv_realloc((ctx)->list, (ctx)->mem_size); \
+                LV_ASSERT_MALLOC((ctx)->list); \
             } \
-            ptr = (type *)(&(ctx->list->data)) + ctx->list_count; \
-            ctx->list_count++; \
+            (ptr) = (type *)(&((ctx)->list->data)) + (ctx)->list_count; \
+            (ctx)->list_count++; \
         } \
     } while(0)
 
@@ -1992,12 +1998,12 @@ static void _anim_values_cb(lv_svg_node_t * node, lv_svg_attr_t * attr, const ch
     if(node->type == LV_SVG_TAG_ANIMATE || node->type == LV_SVG_TAG_SET) {
         float * val_number = NULL;
         GET_NEXT_VALUE_PTR(val_number, ctx, float);
-        val_start = _parse_length(val_start, val_end, dpi, val_number);
+        _parse_length(val_start, val_end, dpi, val_number);
     }
     else if(node->type == LV_SVG_TAG_ANIMATE_COLOR) {
         uint32_t * color = NULL;
         GET_NEXT_VALUE_PTR(color, ctx, uint32_t);
-        val_start = _parse_color(val_start, val_end, color);
+        _parse_color(val_start, val_end, color);
     }
     else if(node->type == LV_SVG_TAG_ANIMATE_TRANSFORM) {
         struct _transform_values_list * trans_vals = NULL;
@@ -2019,7 +2025,7 @@ static void _anim_values_cb(lv_svg_node_t * node, lv_svg_attr_t * attr, const ch
         lv_svg_point_t * point = NULL;
         GET_NEXT_VALUE_PTR(point, ctx, lv_svg_point_t);
         val_start = _parse_number(val_start, val_end, &point->x);
-        val_start = _parse_number(val_start, val_end, &point->y);
+        _parse_number(val_start, val_end, &point->y);
     }
     else {
         return; // "values" on an element that is not an animation
@@ -2037,7 +2043,7 @@ static void _anim_keys_cb(lv_svg_node_t * node, lv_svg_attr_t * attr, const char
 
     float * val_number = NULL;
     GET_NEXT_VALUE_PTR(val_number, ctx, float);
-    val_start = _parse_number(val_start, val_end, val_number);
+    _parse_number(val_start, val_end, val_number);
 
     ctx->list->length = ctx->list_count;
 }
@@ -2057,7 +2063,7 @@ static void _anim_key_splines_cb(lv_svg_node_t * node, lv_svg_attr_t * attr, con
 
     GET_NEXT_VALUE_PTR(point, ctx, lv_svg_point_t);
     val_start = _parse_number(val_start, val_end, &point->x);
-    val_start = _parse_number(val_start, val_end, &point->y);
+    _parse_number(val_start, val_end, &point->y);
 
     ctx->list->length = ctx->list_count;
 }
@@ -2073,7 +2079,7 @@ static void _anim_begin_end_cb(lv_svg_node_t * node, lv_svg_attr_t * attr, const
     // offset-value
     float * val_number = NULL;
     GET_NEXT_VALUE_PTR(val_number, ctx, float);
-    val_start = _parse_clock_time(val_start, val_end, val_number);
+    _parse_clock_time(val_start, val_end, val_number);
 
     //FIXME: not support begin-end type
     // syncbase-value
@@ -2315,6 +2321,8 @@ static void _process_attr_tag(_lv_svg_parser_t * parser, lv_svg_node_t * node, _
         case LV_SVG_ATTR_TEXT_ANCHOR:
             LV_LOG_USER("Attribute not supported %.*s", (int)(tok_attr->name_end - tok_attr->name_start), tok_attr->name_start);
             // not support yet
+            break;
+        default:
             break;
     }
 
