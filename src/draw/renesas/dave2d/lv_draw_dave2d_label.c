@@ -1,4 +1,5 @@
 #include "lv_draw_dave2d.h"
+#include "../../lv_draw_buf_private.h"
 #if LV_USE_DRAW_DAVE2D
 
 #include "../../lv_draw_label_private.h"
@@ -95,12 +96,7 @@ static void lv_draw_dave2d_draw_letter_cb(lv_layer_t * layer, const lv_area_t * 
 
                     const lv_draw_buf_t * draw_buf = glyph_draw_dsc->glyph_data;
 
-#if defined(RENESAS_CORTEX_M85) || defined(_RENESAS_RZA_)
-#if (BSP_CFG_DCACHE_ENABLED) || defined(_RENESAS_RZA_)
-                    d1_cacheblockflush(unit->d2_handle, 0, draw_buf->data, draw_buf->data_size);
-#endif
-#endif
-                    d2_settexture(unit->d2_handle, (void *)draw_buf->data,
+                    d2_settexture(unit->d2_handle, (void *)lv_draw_buf_cpu_get(draw_buf)->data,
                                   (d2_s32)lv_draw_buf_width_to_stride((uint32_t)lv_area_get_width(&letter_coords), LV_COLOR_FORMAT_A8),
                                   lv_area_get_width(&letter_coords),  lv_area_get_height(&letter_coords), d2_mode_alpha8);
                     d2_settexopparam(unit->d2_handle, d2_cc_red, glyph_draw_dsc->color.red, 0);

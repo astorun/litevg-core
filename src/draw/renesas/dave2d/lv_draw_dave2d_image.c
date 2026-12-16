@@ -7,6 +7,7 @@
  *      INCLUDES
  *********************/
 #include "lv_draw_dave2d.h"
+#include "../../lv_draw_buf_private.h"
 #if LV_USE_DRAW_DAVE2D
 
 #include "../../../image/lv_image_decoder_private.h"
@@ -67,8 +68,8 @@ static void img_draw_core(lv_layer_t * layer, const lv_draw_image_dsc_t * draw_d
                        draw_dsc->scale_y != LV_SCALE_NONE ? true : false;
 
     const lv_draw_buf_t * decoded = decoder_dsc->decoded;
-    const uint8_t * src_buf = decoded->data;
-    const lv_image_header_t * header = &decoded->header;
+    const uint8_t * src_buf = lv_draw_buf_cpu_get(decoded)->data;
+    const lv_draw_buf_header_t * header = &decoded->header;
     uint32_t img_stride = decoded->header.stride;
     lv_color_format_t cf = decoded->header.cf;
     lv_area_t buffer_area;
@@ -114,13 +115,6 @@ static void img_draw_core(lv_layer_t * layer, const lv_draw_image_dsc_t * draw_d
     b_texture_op      = d2_gettextureoperationb(u->d2_handle);
     src_blend_mode    = d2_getblendmodesrc(u->d2_handle);
     dst_blend_mode    = d2_getblendmodedst(u->d2_handle);
-
-#if defined(RENESAS_CORTEX_M85) || defined(_RENESAS_RZA_)
-#if (BSP_CFG_DCACHE_ENABLED) || defined(_RENESAS_RZA_)
-    d1_cacheblockflush(u->d2_handle, 0, src_buf,
-                       img_stride * header->h); //Stride is in bytes, not pixels/texels
-#endif
-#endif
 
     if(LV_COLOR_FORMAT_RGB565A8 == cf) {
 

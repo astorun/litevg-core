@@ -16,6 +16,7 @@
 #include "../../core/lv_refr_private.h"
 #include "../../display/lv_display_private.h"
 #include "../../core/lv_obj_private.h"
+#include "../lv_draw_buf_private.h"
 
 /*********************
  *      DEFINES
@@ -58,7 +59,7 @@ lv_draw_buf_t * lv_snapshot_create_draw_buf(lv_obj_t * obj, lv_color_format_t cf
     h += ext_size * 2;
     if(w == 0 || h == 0) return NULL;
 
-    return lv_draw_buf_create(w, h, cf, LV_STRIDE_AUTO);
+    return lv_draw_buf_create_image(lv_draw_buf_get_default_interface(), w, h, cf);
 }
 
 lv_result_t lv_snapshot_reshape_draw_buf(lv_obj_t * obj, lv_draw_buf_t * draw_buf)
